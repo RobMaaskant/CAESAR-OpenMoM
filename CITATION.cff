@@ -6,6 +6,8 @@ authors:
   - family-names: Maaskant
     given-names: Rob
 version: "0.1.0"
+date-released: 2026-12-20
+doi: "10.5281/zenodo.25453577"
 repository-code: "https://github.com/RobMaaskant/CAESAR-OpenMoM"
 url: "https://robmaaskant.github.io/CAESAR-OpenMoM/"
 license: MIT

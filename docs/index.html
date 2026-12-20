@@ -3,6 +3,10 @@
 <title>CAESAR OpenMoM · Method of Moments solvers for antennas and scattering</title>
 <meta name="description" content="Build a custom electromagnetic solver with a coding agent. Explore ten antenna and scattering projects with interactive fields, source code and validation reports.">
 <meta name="author" content="Rob Maaskant">
+<meta name="citation_title" content="CAESAR OpenMoM">
+<meta name="citation_author" content="Maaskant, Rob">
+<meta name="citation_publication_date" content="2026/12/20">
+<meta name="citation_doi" content="10.5281/zenodo.25453577">
 <link rel="canonical" href="https://robmaaskant.github.io/CAESAR-OpenMoM/">
 <meta property="og:title" content="CAESAR OpenMoM · Build your own electromagnetic simulator">
 <meta property="og:description" content="Start with a prompt. Explore ten worked projects, interactive fields and the numerical checks behind each result.">
@@ -17,7 +21,7 @@
 <div><small>CAESAR OPENMOM &nbsp; / &nbsp; BUILD WITH AI</small>
 <h1>Build your own<br>electromagnetic<br><em>simulator in<br>minutes!</em></h1>
 <p>Ask a coding agent to build a custom MoM solver, design an antenna, analyze scattering, etc.</p>
-<div class="actions"><a href="#projects" class="button">Explore challenges ↓</a><a href="#try">Get started</a></div></div>
+<div class="actions"><a href="#projects" class="button">Explore challenges ↓</a><a href="#try">Get started</a><a href="https://github.com/RobMaaskant/CAESAR-OpenMoM">GitHub ↗</a></div></div>
 <div id="featured"></div></div>
 <section id="projects"><small>THE CHALLENGE COLLECTION</small><h2>What would you like to simulate?</h2>
 <p>Choose a brief and change a parameter. Click a picture to explore the data, or choose a plot below it. Each report describes the checks and limitations.</p>
@@ -87,7 +91,10 @@ caesar_verify('full')</pre>
 <p class="note">One Windows run took 53.64 seconds for compilation, the quick check and the receiver exercise. Timing started inside MATLAB R2026b with MinGW already configured. It excludes installation, AI editing time and the full check.</p>
 <details><summary>How the 3D views were checked</summary><p>The dipole gain uses 5° samples at 100 wavelengths. Its average over solid angle is 0.999. The PEC box uses a CFIE far-field integral. Its magnitude differed by 0.114% in relative L2 from 33 finite-distance probes at 200 wavelengths using the same currents. The inset objects have independent size scales. On the dielectric sphere, Mie currents are evaluated at projected facet centers.</p></details>
 </section></main>
-<footer><span>CAESAR OpenMoM · Rob Maaskant</span><a href="main.pdf">Mathematical foundations ↗</a><a href="https://github.com/RobMaaskant/CAESAR-OpenMoM">Source and licenses ↗</a></footer>
+<section id="cite"><small>SOFTWARE CITATION</small><h2>Cite CAESAR OpenMoM</h2>
+<p>Maaskant, R. (2026). <em>CAESAR OpenMoM</em> (v0.1.0) [Software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.25453577">doi.org/10.5281/zenodo.25453577</a></p>
+<div class="actions"><a href="https://doi.org/10.5281/zenodo.25453576">All versions ↗</a><a href="https://github.com/RobMaaskant/CAESAR-OpenMoM/releases/tag/v0.1.0">Release downloads ↗</a></div></section>
+<footer><span>CAESAR OpenMoM · Rob Maaskant</span><a href="https://github.com/RobMaaskant/CAESAR-OpenMoM/blob/main/LICENSE">MIT software ↗</a><a href="https://github.com/RobMaaskant/CAESAR-OpenMoM/blob/main/LICENSE-DOCUMENTATION">CC BY 4.0 documentation ↗</a></footer>
 <dialog id="explorer" aria-labelledby="explore-title">
 <div class="explore-top"><small id="explore-title"></small><button id="dismiss" aria-label="Close visual">Close ×</button></div>
 <div class="explore-controls"><select aria-label="View" id="view-mode"></select><button id="reset-view">Reset angle</button><button id="motion">Rotate</button></div>

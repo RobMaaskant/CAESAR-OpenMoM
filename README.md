@@ -1,5 +1,8 @@
 # CAESAR OpenMoM
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25453576.svg)](https://doi.org/10.5281/zenodo.25453576)
+[![Check distribution](https://github.com/RobMaaskant/CAESAR-OpenMoM/actions/workflows/preview.yml/badge.svg)](https://github.com/RobMaaskant/CAESAR-OpenMoM/actions/workflows/preview.yml)
+
 **Build your own electromagnetic simulator in minutes!**
 
 [Interactive lab](https://robmaaskant.github.io/CAESAR-OpenMoM/) · [Downloads](https://github.com/RobMaaskant/CAESAR-OpenMoM/releases) · [Cite](CITATION.cff) · [MIT software](LICENSE) · [CC BY 4.0 documentation](LICENSE-DOCUMENTATION)
@@ -80,6 +83,9 @@ The [verification record](validation/README.md) distinguishes fresh solves,
 independent references and saved data.
 
 ## Credit and scope
+
+Maaskant, R. (2026). *CAESAR OpenMoM* (v0.1.0) [Software]. Zenodo.
+[https://doi.org/10.5281/zenodo.25453577](https://doi.org/10.5281/zenodo.25453577)
 
 See [CITATION.cff](CITATION.cff), [MIT software terms](LICENSE) and
 [CC BY 4.0 documentation terms](LICENSE-DOCUMENTATION).
