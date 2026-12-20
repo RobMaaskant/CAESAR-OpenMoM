@@ -1,0 +1,7 @@
+* text=auto eol=lf
+src/** -text
+docs/challenges/** -text
+*.pdf binary
+*.mat binary
+*.png binary
+projects/** -text

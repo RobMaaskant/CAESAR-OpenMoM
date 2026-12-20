@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAESAR OpenMoM · Method of Moments solvers for antennas and scattering</title>
+<meta name="description" content="Build a custom electromagnetic solver with a coding agent. Explore ten antenna and scattering projects with interactive fields, source code and validation reports.">
+<meta name="author" content="Rob Maaskant">
+<link rel="canonical" href="https://robmaaskant.github.io/CAESAR-OpenMoM/">
+<meta property="og:title" content="CAESAR OpenMoM · Build your own electromagnetic simulator">
+<meta property="og:description" content="Start with a prompt. Explore ten worked projects, interactive fields and the numerical checks behind each result.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://robmaaskant.github.io/CAESAR-OpenMoM/">
+<meta property="og:image" content="https://robmaaskant.github.io/CAESAR-OpenMoM/collection.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"></head>
+<body><header><a class="brand" href="#top"><span class="mark">◎</span> CAESAR <b>OpenMoM</b></a><nav><a href="#projects">Challenges</a><a href="#try">Try it</a><a href="#lab">References</a><a href="main.pdf">Theory ↗</a></nav></header>
+<main id="top">
+<div class="challengeHero">
+<div><small>CAESAR OPENMOM &nbsp; / &nbsp; BUILD WITH AI</small>
+<h1>Build your own<br>electromagnetic<br><em>simulator in<br>minutes!</em></h1>
+<p>Ask a coding agent to build a custom MoM solver, design an antenna, analyze scattering, etc.</p>
+<div class="actions"><a href="#projects" class="button">Explore challenges ↓</a><a href="#try">Get started</a></div></div>
+<div id="featured"></div></div>
+<section id="projects"><small>THE CHALLENGE COLLECTION</small><h2>What would you like to simulate?</h2>
+<p>Choose a brief and change a parameter. Click a picture to explore the data, or choose a plot below it. Each report describes the checks and limitations.</p>
+<div id="filters" role="group" aria-label="Filter challenges"></div>
+<div id="cards"></div></section>
+<section id="try"><small>TRY IT &nbsp; / &nbsp; YOUR FIRST PROJECT</small><h2>From download to first solve</h2>
+<div class="steps">
+<div><svg width="48" height="40" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5H44V34H4Z M4 12H44 M10 18L15 23L10 28 M21 28H31"/></svg><h3>1. Install a coding agent</h3><p>Try <a href="https://developers.openai.com/codex/quickstart/">Codex ↗</a> and sign in. For the MATLAB examples you’ll also need MATLAB and a compatible C compiler. We used MinGW-w64 on Windows.</p></div>
+<div><svg width="48" height="40" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 31V10H18L23 15H43V34H4Z M24 4V26 M18 21L24 27L30 21"/></svg><h3>2. Open the examples</h3><p>Unzip the Examples ZIP. Open the <b>CAESAR-OpenMoM</b> folder in your agent. You should see <code>AGENTS.md</code> and <code>src</code>. This starter leaves out the challenge solutions.</p><div class="actions"><!-- starter --></div></div>
+<div><svg width="48" height="40" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5H43V29H20L11 36V29H4Z M12 13H35 M12 20H26"/></svg><h3>3. Send your first prompt</h3><p>Paste the message below. Once the dipole passes, choose <b>Copy prompt</b> on any challenge, change a parameter and ask your agent to run it.</p><a href="#projects">Choose a challenge ↑</a></div>
+</div>
+<div class="first"><button id="copy-start">Copy first prompt</button><small>FIRST MESSAGE</small><p id="first-message">Read the extracted archive, starting with AGENTS.md, START_HERE.md and docs/API.md. Check my MATLAB and compiler setup. Build the seven MEX functions and run the unchanged dipole example. Compare its input impedance and gain with the reference. Show the commands and results. If a dependency is missing, tell me what to install.</p></div>
+<p class="note">Look for about 89.33 + j41.15 Ω and 2.184 dBi at 1 GHz. For a Python-only project, skip the MATLAB build and request the Python solver directly. For a chat that accepts files, attach the Examples ZIP and <a download="CAESAR-OpenMoM-Context.md" href="Context.txt">AI context ↓</a>. A chat without a local runtime can write code for you to run.</p>
+<p class="note">The briefs summarize iterative work with OpenAI Codex (gpt-6.3-astra). Each prompt asks for a validation report. We rendered the reports from saved numerical outputs. Check each report for software versions and limitations.</p></section>
+<div class="referenceTitle"><small>REFERENCE LIBRARY &nbsp; / &nbsp; FIVE WORKED EXAMPLES</small><h2>Inside the building blocks</h2></div>
+<section id="lab">
+<div class="intro"><small>COMPUTATIONAL ELECTROMAGNETICS &nbsp; / &nbsp; MATLAB + C</small>
+<h2>Inspect the <em>reference fields.</em></h2>
+<p>Rotate the dipole, dielectric sphere and conducting box. Compare analytical solutions and numerical results. The two patch studies explore feed sensitivity.</p>
+<div class="actions"><a href="#agent" class="button">Start with a prompt ↗</a><a href="#bench">See the evidence ↓</a></div>
+<p class="note"><a id="reference-source">MATLAB reference ↓</a><br>Open the script with the Examples ZIP for its mesh functions and MEX dependencies.</p>
+</div>
+<div class="stage"><div class="tabs" id="models"><button data-model="sphere" class="on">Sphere</button><button data-model="dipole">Dipole</button><button data-model="box">PEC box</button></div>
+<canvas id="scene" tabindex="0" aria-label="Rotatable mesh, drag or use arrow keys to rotate"></canvas>
+<div class="legend"><span id="hi"></span><i></i><span id="lo"></span></div>
+<div class="toolbar"><select id="layer" aria-label="Displayed quantity"></select><button id="spin" aria-label="Toggle automatic rotation">Pause</button><button id="reset">Reset</button></div>
+</div></section>
+<div class="strip"><small id="case"></small><span id="explain"></span></div>
+<section id="bench"><small>01 &nbsp; / &nbsp; FROM TRANSMIT TO RECEIVE</small>
+<h2>What does a 50 Ω load cost?</h2>
+<p>At 1 GHz, a half-wave strip receives a 1 V/m peak plane wave from broadside. Switch the termination and watch how much of the available power reaches the load.</p>
+<div class="receiver"><div><label for="load">Load resistance &nbsp; <strong id="ohms">50 Ω</strong></label>
+<input id="load" type="range" min="1" max="300" step="1" value="50">
+<button id="real">50 Ω</button> <button id="match">Conjugate match</button></div>
+<div aria-live="polite"><small>DELIVERED POWER</small><strong id="power"></strong><div class="meter"><div id="fill"></div></div><span id="eff"></span></div></div>
+<p class="note">The antenna impedance is 89.33 + j41.15 Ω. The slider adds no reactance. Conjugate matching also cancels the antenna reactance. This calculation uses the simulated matched power and impedance at a fixed frequency.</p>
+<div class="plot"><div class="key"><b>MoM strip</b><b>Ideal thin wire</b><label><input id="linear" type="checkbox"> Linear gain</label></div><canvas id="cut"></canvas><output id="cutRead"></output></div>
+<p class="note">The finite strip peaks at 2.184 dBi. The ideal sinusoidal current gives 2.151 dBi. The xy cut uses a −40 dBi display floor. The two geometries and current distributions differ. <a href="https://courses.grainger.illinois.edu/ece477/fa2026/notes/Lect7-after.pdf#page=40">Thin-wire equation ↗</a></p>
+</section>
+<section id="mie"><small>02 &nbsp; / &nbsp; ANALYTICAL BENCHMARK</small>
+<h2>Through a dielectric sphere</h2>
+<p>A 1 GHz plane wave travels toward −z. Compare the total field on the propagation axis with the Mie series for a sphere of radius λ and relative permittivity 2.</p>
+<div class="stats" id="stats"></div>
+<div class="plot"><div class="key"><b>MoM</b><b>Mie theory</b><label><input id="delta" type="checkbox"> Magnitude difference</label></div><canvas id="axial"></canvas><output id="axisRead"></output></div>
+<p class="note">The plot shows magnitudes. The errors above use complex samples. The shaded region is inside the sphere. Interface samples are excluded.</p>
+</section>
+<section id="patch"><small>03 &nbsp; / &nbsp; THREE SOLVERS &nbsp; · &nbsp; EXPERIMENTAL</small>
+<h2>One patch, three predictions</h2><p>Compare a flush board-edge feed at 4.815 GHz. The main beams agree more closely than the port impedances. These are stored results from the same five-frequency study.</p>
+<div class="plot"><div class="key"><b>CAESAR</b><b>HFSS</b><b>openEMS</b><select id="quantity" aria-label="Patch plot"><option>H-plane gain</option><option>E-plane gain</option><option>Resistance</option><option>Reactance</option></select></div><canvas id="overlay"></canvas><output id="patchRead"></output></div>
+<div class="imagepair"><img src="Example5/Current.png" alt="Patch current distributions and profile from three solvers" loading="lazy"><div><h3>Where the feed matters</h3><p>CAESAR predicts 39.74 + j35.57 Ω at the feed. HFSS gives 34.93 + j19.12 Ω. Over five frequencies the RMS complex difference is 18.06 Ω.</p><a href="Example5/Impedance.png">Inspect impedance ↗</a></div></div></section>
+<section id="agent"><small>04 &nbsp; / &nbsp; BUILD WITH AN AGENT</small>
+<h2>From a prompt to a plot</h2><p>These are excerpts from the development conversation. Each result involved subsequent implementation and testing. Open the source in your agent first. Copy task adds the file path and verification instructions.</p>
+<div class="actions"><a class="button" download="CAESAR-OpenMoM-Context.md" href="Context.txt">Download AI context ↓</a><a href="main.pdf">Read the mathematics ↗</a></div>
+<div id="prompts"></div>
+<h2>How the agent builds your solver</h2>
+<p>Suppose you ask for five dipoles above a ground plane. The agent starts from the single dipole in Example 1. It repeats the mesh, adds the reflected currents required by the conducting plane and solves for all five feeds together. Now it can test whether equal voltages or optimized voltages produce the stronger broadside beam.</p>
+<div class="steps">
+<div><small>01 / REUSE</small><h3>Choose a reference</h3><p>Example 1 gives the feed and power convention. Example 2 adds dielectric interfaces and an analytical Mie check. Example 3 compares three formulations on a closed metal box.</p></div>
+<div><small>02 / ASSEMBLE</small><h3>Build the matrix</h3><p>MATLAB describes the triangles and their shared edges. A Rao–Wilton–Glisson basis function represents current across an edge. Seven C routines supply the electric and magnetic reactions and overlap integrals used to assemble the MoM system.</p></div>
+<div><small>03 / CHECK</small><h3>Test the prediction</h3><p>Solve for the current coefficients. Compute fields, impedance or gain. Refine the mesh and compare with theory, power balance or another solver. Examples 4 and 5 explore printed feeds and remain experimental.</p></div>
+</div>
+<h3>Reproduce the baseline</h3><p>With a compatible C compiler and MATLAB, run these commands from the extracted root. The full check includes the sphere and needs several GB of memory.</p>
+<pre>run('src/c/mex/CompileAll.m')
+caesar_verify
+verify_receiver
+caesar_verify('full')</pre>
+<p class="note">One Windows run took 53.64 seconds for compilation, the quick check and the receiver exercise. Timing started inside MATLAB R2026b with MinGW already configured. It excludes installation, AI editing time and the full check.</p>
+<details><summary>How the 3D views were checked</summary><p>The dipole gain uses 5° samples at 100 wavelengths. Its average over solid angle is 0.999. The PEC box uses a CFIE far-field integral. Its magnitude differed by 0.114% in relative L2 from 33 finite-distance probes at 200 wavelengths using the same currents. The inset objects have independent size scales. On the dielectric sphere, Mie currents are evaluated at projected facet centers.</p></details>
+</section></main>
+<footer><span>CAESAR OpenMoM · Rob Maaskant</span><a href="main.pdf">Mathematical foundations ↗</a><a href="https://github.com/RobMaaskant/CAESAR-OpenMoM">Source and licenses ↗</a></footer>
+<dialog id="explorer" aria-labelledby="explore-title">
+<div class="explore-top"><small id="explore-title"></small><button id="dismiss" aria-label="Close visual">Close ×</button></div>
+<div class="explore-controls"><select aria-label="View" id="view-mode"></select><button id="reset-view">Reset angle</button><button id="motion">Rotate</button></div>
+<div id="legend-plot" class="key"></div><canvas id="figure" tabindex="0" aria-label="Data visualization"></canvas>
+<output id="readout"></output>
+<p id="visual-note"></p><a id="raw">Download samples ↓</a></dialog>
+<script src="references.js"></script><script src="projects.js"></script><script src="samples.js"></script><script src="record.js"></script><script src="gallery.js"></script><script src="scattering.js"></script><script src="viewer.js"></script><script src="explore.js"></script></body></html>

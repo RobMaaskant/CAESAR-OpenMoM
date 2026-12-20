@@ -1,0 +1,322 @@
+\documentclass[a4paper]{article}
+
+\usepackage{amsmath}
+\usepackage{a4wide}
+
+\newcommand{\mv}[1]{\boldsymbol{\mathsf{#1}}}
+\newcommand{\pv}[1]{\boldsymbol{#1}}
+\newcommand{\curl}{\pv{\nabla}\times}
+\newcommand{\dee}{\,\text{d}}
+
+\begin{document}
+
+\author{Rob Maaskant}
+\title{Computing reactions in the method-of-moments}
+\maketitle
+
+\section{Fields from sources in homogeneous media}
+The time dependence $e^{j\omega t}$ is assumed, with $\omega>0$.
+
+\subsection{Fields from electric currents}
+
+\begin{subequations}\label{Max1}
+\begin{align}
+\curl\pv{E}^J &= -j\omega\mu\pv{H}^J\\
+\curl\pv{H}^J &=  j\omega\varepsilon\pv{E}^J + \pv{J}\\
+\pv{\nabla}\cdot \pv{E}^J &= \frac{\rho_\text{e}}{\varepsilon}\\
+\pv{\nabla}\cdot \pv{H}^J &= 0
+\end{align}
+\end{subequations}
+from which
+\begin{subequations}
+\begin{align}
+\pv{E}^J &= -j\omega\pv{A} - \pv{\nabla}\phi_\text{e}\\
+\pv{H}^J &= \frac{1}{\mu}\curl\pv{A}\label{Max1b}
+\end{align}
+\end{subequations}
+where
+\begin{subequations}
+\begin{align}
+\pv{A} &= \mu\int_{V'}\pv{J}(\pv{r}')G(\pv{r}-\pv{r}')\dee V'\\
+\phi_\text{e}   &= -\frac{1}{j\omega\varepsilon}\int_{V'}\pv{\nabla}'\cdot\pv{J}(\pv{r}')G(\pv{r}-\pv{r}')\dee V'
+\end{align}
+\end{subequations}
+and where
+\begin{align}\label{Gfree}
+G(\pv{r}-\pv{r}') = \frac{e^{-jk|\pv{r}-\pv{r}'|}}{4\pi|\pv{r}-\pv{r}'|} = \frac{e^{-jkR}}{4\pi R}
+\end{align}
+where $R=|\pv{r}-\pv{r}'|$.
+
+\subsection{Fields from magnetic currents}
+
+\begin{subequations}\label{Max2}
+\begin{align}
+\curl\pv{E}^M &= -j\omega\mu\pv{H}^M - \pv{M}\\
+\curl\pv{H}^M &=  j\omega\varepsilon\pv{E}^M
+\end{align}
+\end{subequations}
+which are obtained from the two curl equations in~\eqref{Max1}, by the substitutions (duality):
+\begin{subequations}
+\begin{align}
+\pv{H}^J &\rightarrow -\pv{E}^M\\
+\pv{E}^J &\rightarrow \pv{H}^M\\
+\pv{J} &\rightarrow \pv{M}\\
+\varepsilon &\rightarrow \mu\\
+\mu &\rightarrow \varepsilon
+\end{align}
+\end{subequations}
+and thus
+\begin{subequations}
+\begin{align}
+\pv{E}^M &= -\frac{1}{\varepsilon}\curl\pv{F}\\
+\pv{H}^M &= -j\omega\pv{F} - \pv{\nabla}\phi_\text{m}
+\end{align}
+\end{subequations}
+where
+\begin{subequations}
+\begin{align}
+\pv{F} &= \varepsilon\int_{V'}\pv{M}(\pv{r}')G(\pv{r}-\pv{r}')\dee V'\\
+\phi_\text{m} &= -\frac{1}{j\omega\mu}\int_{V'}\pv{\nabla}'\cdot\pv{M}(\pv{r}')G(\pv{r}-\pv{r}')\dee V'
+\end{align}
+\end{subequations}
+
+The question arises: if we know the E- and H-fields due to electric currents, i.e., $\pv{E}^J(\pv{J})$ and $\pv{H}^J(\pv{J})$, do we know the field for a magnetic current $\pv{M}$ using only the operators $\pv{E}^J$ and $\pv{H}^J$ instead of using $\pv{E}^M$ and $\pv{H}^M$? For instance, by replacing $\pv{J}$ by $\pv{M}$ in Eq.~\eqref{Max1b}, it can be seen that
+\begin{align}
+\pv{E}^M(\pv{M}) &= -\pv{H}^J(\pv{M})
+\end{align}
+and similarly,
+\begin{align}
+\pv{H}^M(\pv{M}) &= \displaystyle\frac{1}{\eta^2}\pv{E}^J(\pv{M})
+\end{align}
+where $\eta=\sqrt{\mu/\varepsilon}$.
+
+\section{Reaction Integrals, Scalar Green's Function}
+
+We consider $N$ RWG basis functions $\{\pv{f}_n\}_{n=1}^N$, where the $n$-th basis function is defined as:
+\begin{align}
+\pv{f}_n(\pv{r}')=\pm\frac{\ell_n}{2A_n^\pm}(\pv{r}'-\pv{q}_n^\pm)
+\end{align}
+which is defined over triangles $T_n^+$ and $T_n^-$ and where $\pv{q}_n^\pm$ are the free corner vertices of the RWG. We also consider $N$ RWG test functions $\{\pv{f}_m\}_{m=1}^N$:
+\begin{align}
+\pv{f}_m(\pv{r})=\pm\frac{\ell_m}{2A_m^\pm}(\pv{r}-\pv{p}_m^\pm)
+\end{align}
+
+The surface divergences of these RWGs are
+\begin{align}
+\pv{\nabla}_\text{s}\cdot\pv{f}_{n,m}(\pv{r}')=\pm\frac{\ell_{n,m}}{A_{n,m}^\pm}
+\end{align}
+
+Upon employing a set of RWG basis functions $\{\pv{f}_n\}$ for the electric current, and testing with the same set of RWGs (Galerkin's method), we consider the following six reactions in a general method-of-moments scheme:
+\begin{itemize}
+\item[(i)] $\left\langle\pv{f}_m,\pv{E}^J(\pv{f}_n)\right\rangle$
+\item[(ii)] $\left\langle\pv{f}_m,\pv{H}^J(\pv{f}_n)\right\rangle$
+\item[(iii)] $\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{E}^J(\pv{f}_n)\right\rangle$
+\item[(iv)] $\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{H}^J(\pv{f}_n)\right\rangle$
+\item[(v)] $\left\langle\pv{f}_m,\pv{f}_n\right\rangle$
+\item[(vi)] $\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{f}_n\right\rangle$
+\end{itemize}
+and if $\pv{f}_n$ represents a magnetic current we can use duality to compute the corresponding reactions as
+\begin{itemize}
+\item[(vii)] $\left\langle\pv{f}_m,\pv{E}^M(\pv{f}_n)\right\rangle=-\left\langle\pv{f}_m,\pv{H}^J(\pv{f}_n)\right\rangle$
+\item[(viii)] $\left\langle\pv{f}_m,\pv{H}^M(\pv{f}_n)\right\rangle=\displaystyle\frac{1}{\eta^2}\left\langle\pv{f}_m,\pv{E}^J(\pv{f}_n)\right\rangle$
+\item[(ix)] $\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{E}^M(\pv{f}_n)\right\rangle=-\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{H}^J(\pv{f}_n)\right\rangle$
+\item[(x)] $\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{H}^M(\pv{f}_n)\right\rangle=\displaystyle\frac{1}{\eta^2}\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{E}^J(\pv{f}_n)\right\rangle$
+\end{itemize}
+Note that (v) and (vi) can also be used if $\pv{f}_n$ represents a magnetic current. In Cases 2 and 4, the magnetic field on the surface is its principal value, without a one-sided jump term.
+
+\subsection{Case 1: $\left\langle\pv{f}_m,\pv{E}^J(\pv{f}_n)\right\rangle$}
+
+\begin{align}
+\left\langle\pv{f}_m,\pv{E}^J(\pv{f}_n)\right\rangle &=\int_{S}\pv{f}_m\cdot\pv{E}^J(\pv{f}_n)\dee S\nonumber\\
+&=-j\omega\int_{S}\pv{f}_m\cdot\pv{A}\dee S-\int_{S}\pv{f}_m\cdot\pv{\nabla}\phi_\text{e}\dee S\nonumber\\
+&=-j\omega\int_{S}\pv{f}_m\cdot\pv{A}\dee S-\int_{S}\pv{\nabla}_\text{s}\cdot(\pv{f}_m\phi_\text{e})\dee S+\int_{S}\phi_\text{e}\pv{\nabla}_\text{s}\cdot\pv{f}_m\dee S\nonumber\\
+&=-j\omega\int_{S}\pv{f}_m\cdot\pv{A}\dee S-\oint\phi_\text{e}(\hat{\pv{m}}\cdot\pv{f}_m)\dee \ell+\int_{S}\phi_\text{e}\pv{\nabla}_\text{s}\cdot\pv{f}_m\dee S\nonumber\\
+&=-j\omega\int_{S}\pv{f}_m\cdot\pv{A}\dee S+\int_{S}\phi_\text{e}\pv{\nabla}_\text{s}\cdot\pv{f}_m\dee S
+\end{align}
+where the identity $\pv{f}_m\cdot\pv{\nabla}_\text{s}\phi=\pv{\nabla}_\text{s}\cdot(\pv{f}_m\phi)-\phi\pv{\nabla}_\text{s}\cdot\pv{f}_m$ was used. Also, the divergence turns into a surface divergence since $\pv{f}_m$ is tangential to its support. Gauss' theorem is applied on each triangle, with $\hat{\pv{m}}$ the outward in-plane unit normal to its edge. The flux vanishes on the outer edges of the RWG and cancels across its common edge. Finally,
+\begin{align}
+\left\langle\pv{f}_m,\pv{E}^J(\pv{f}_n)\right\rangle =-j\omega\mu\int_{S_m}\pv{f}_m\cdot\int_{S_n}\pv{f}_nG\dee S'\dee S - \frac{1}{j\omega\varepsilon}\int_{S_m}\left[\pv{\nabla}_\text{s}\cdot\pv{f}_m\right]\int_{S_n}\left[\pv{\nabla}_\text{s}'\cdot\pv{f}_n\right]G\dee S'\dee S
+\end{align}
+In the following RWG formulas, the signs for $m$ and $n$ are chosen independently. Whenever $\pm$ occurs, the sum over the four pairs $T_m^\pm,T_n^\pm$ is understood, with $T_m,T_n$ denoting the selected triangles. For RWGs,
+\begin{align}\label{Reaction1}
+\left\langle\pv{f}_m,\pv{E}^J(\pv{f}_n)\right\rangle =\frac{-jk\eta\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\int_{T_m}\int_{T_n}\left[(\pv{r}-\pv{p}_m^\pm)\cdot(\pv{r}'-\pv{q}_n^\pm) - \frac{4}{k^2}\right]G(\pv{r},\pv{r}')\dee S'\dee S
+\end{align}
+where $k^2=\omega^2\mu\varepsilon$ and $k\eta=\omega\mu$. If the distance $R_\text{c}$ between centroids of a pair of triangles is large enough (say $R_\text{c}\geq0.2\lambda$, or some other suitable threshold distance) we use numerical integration using standard quadrature rules. Otherwise, in the near singular and singular cases (e.g. $R_\text{c} < 0.2\lambda$), we will subtract and add $L>0$ higher-order \emph{odd} terms in $R$ using the Taylor series for $e^{-jkR}$, that is~\cite{jarvenpaa2006singularity},
+\begin{align}
+G(\pv{r},\pv{r}') = \underbrace{\frac{1}{4\pi}\left(\frac{e^{-jkR}}{R}-\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}R^{2l-1}\right)}_{G_\text{dynamic}(R,L)} + \underbrace{\frac{1}{4\pi}\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}R^{2l-1}}_{G_\text{static}(R,L)}
+\end{align}
+Subtracting only a single term ($L=1$, i.e. $R^{-1}$) does not yield a continuous first-order derivative of the remainder function, so it is still difficult to integrate using standard quadrature rules for triangles. Better is to subtract more odd terms in $R$ (i.e. $L>1$), so that it is easier to integrate the term in parentheses, $G_\text{dynamic}$, numerically\footnote{Note that, $\lim\limits_{R\rightarrow 0}\left\{\frac{1}{4\pi}\left(\frac{e^{-jkR}}{R}-\sum_{n=0}^{L-1}\frac{(jk)^{2n}}{(2n)!}R^{2n-1}\right)\right\}=\frac{-jk}{4\pi}$.}. For two nearby (or overlapping) triangles, we thus evaluate~\eqref{Reaction1} as
+\begin{multline}
+\frac{-jk\eta\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}{\Bigg[}\int_{T_m}\int_{T_n}\left[(\pv{r}-\pv{p}_m^\pm)\cdot(\pv{r}'-\pv{q}_n^\pm) - \frac{4}{k^2}\right]G_\text{dynamic}(R,L)\dee S'\dee S\\
++\frac{1}{4\pi}\int_{T_m}\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}\left[(\pv{r}-\pv{p}_m^\pm)\cdot\int_{T_n}(\pv{r}'-\pv{q}_n^\pm)R^{2l-1}\dee S'-\frac{4}{k^2}\int_{T_n}R^{2l-1}\dee S'\right]\dee S{\Bigg]}
+\end{multline}
+Upon introducing (\emph{cf.} appendix in~\cite{Pasi}):
+\begin{align}
+K_1^n(\pv{r}) &:= \int_T R^n\dee S'\\
+\pv{K}_2^n(\pv{r},\pv{q}) &:= \int_T R^n(\pv{r}'-\pv{q})\dee S'
+\end{align}
+we get
+\begin{multline}
+\frac{-jk\eta\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}{\Bigg[}\int_{T_m}\int_{T_n}\left[(\pv{r}-\pv{p}_m^\pm)\cdot(\pv{r}'-\pv{q}_n^\pm) - \frac{4}{k^2}\right]G_\text{dynamic}(R,L)\dee S'\dee S\\
++\frac{1}{4\pi}\int_{T_m}\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}\left[(\pv{r}-\pv{p}_m^\pm)\cdot\pv{K}_2^{2l-1}(\pv{r},\pv{q}_n^\pm)-\frac{4}{k^2}K_1^{2l-1}(\pv{r})\right]\dee S{\Bigg]}
+\end{multline}
+
+\subsection{Case 2: $\left\langle\pv{f}_m,\pv{H}^J(\pv{f}_n)\right\rangle$}
+
+\begin{align}
+\left\langle\pv{f}_m,\pv{H}^J(\pv{f}_n)\right\rangle &= \frac{1}{\mu}\int_{S}\pv{f}_m\cdot\curl\pv{A}\dee S\nonumber\\
+&= \int_{S}\pv{f}_m\cdot\curl\int_{S'}\pv{f}_nG\dee S'\dee S\nonumber\\
+&= \int_{S}\pv{f}_m\cdot\int_{S'}G\,\curl\pv{f}_n\dee S'\dee S-\int_{S}\pv{f}_m\cdot\int_{S'}\pv{f}_n\times\pv{\nabla} G\dee S'\dee S\nonumber\\
+&= -\int_{S}\pv{f}_m\cdot\int_{S'}\pv{f}_n\times\pv{\nabla} G\dee S'\dee S\nonumber\\
+&= \int_{S}\pv{f}_m\cdot\int_{S'}\left(jk+\frac{1}{R}\right)\left[\pv{f}_n\times\hat{\pv{R}}\right]G\dee S'\dee S
+\end{align}
+where we used that
+\begin{align}
+\pv{\nabla}G=-\hat{\pv{R}}\left(jk+\frac{1}{R}\right)G\label{nablaG}
+\end{align}
+and where $\pv{R}=(x-x')\hat{\pv{x}}+(y-y')\hat{\pv{y}}+(z-z')\hat{\pv{z}}$, as well as that $\pv{R}/R=\hat{\pv{R}}$. Hence, if $\pv{f}_m$ and $\pv{f}_n$ are coplanar (or for a coplanar triangle pair), it can be seen that $\pv{f}_n\times\hat{\pv{R}}$ yields a vector that is normal to $\pv{f}_m$ so that this integral vanishes. This integral has a $1/R^2$ singularity, which becomes important for triangles sharing an edge that are not in the same plane.
+
+For RWGs that are well-separated:
+\begin{align}\label{fmHfn}
+\left\langle\pv{f}_m,\pv{H}^J(\pv{f}_n)\right\rangle &= \frac{\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\int_{T_m}(\pv{r}-\pv{p}_m^\pm)\cdot\int_{T_n}\left(\pv{\nabla} G\right)\times(\pv{r}'-\pv{q}_n^\pm)\dee S'\dee S\nonumber\\
+&=\frac{\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\int_{T_m}(\pv{r}-\pv{p}_m^\pm)\cdot\int_{T_n}\left(jk+\frac{1}{R}\right)\left[(\pv{r}'-\pv{q}_n^\pm)\times\hat{\pv{R}}\right]G\dee S'\dee S
+\end{align}
+where we can choose to numerically evaluate $\pv{\nabla} G$, or use its analytically evaluated form on the next line. If two triangles are nearby (fully overlapping gives no contribution) or share an edge, we proceed by subtracting and adding the singular terms, i.e.,
+
+\begin{align}
+\pv{\nabla}G(\pv{r},\pv{r}') = \frac{1}{4\pi}\pv{\nabla}\left(\frac{e^{-jkR}}{R}-\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}R^{2l-1}\right) + \frac{1}{4\pi}\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}\pv{\nabla}R^{2l-1}
+\end{align}
+Next, by using~\eqref{nablaG} and~\cite[Eq.~(53)]{jarvenpaa2006singularity}
+%the $R$-term, and the $R^3$-term, i.e.,
+%\begin{align}
+%\pv{\nabla}G(\pv{r},\pv{r}') = \pv{\nabla}\left(\frac{e^{-jkR}-1}{4\pi R}+\frac{k^2R}{8\pi}-\frac{k^4R^3}{96\pi}\right) + \frac{1}{4\pi}\pv{\nabla}\frac{1}{R} - \frac{k^2}{8\pi}\pv{\nabla}R + \frac{k^4}{96\pi}\pv{\nabla}R^3
+%\end{align}
+%where
+%\begin{align}
+%\pv{\nabla}\frac{1}{R} = -\frac{\hat{\pv{R}}}{R^2},\quad\quad\pv{\nabla}R = \hat{\pv{R}}, \quad\text{and}\quad \pv{\nabla}R^3=3\hat{\pv{R}}R^2
+%\end{align}
+\begin{align}
+\pv{\nabla}R^{2l-1} = (2l-1)\hat{\pv{R}}R^{2(l-1)}
+\end{align}
+one obtains
+\begin{align}
+\pv{\nabla}G = \underbrace{-\left(\left(jk+\frac{1}{R}\right)G+\frac{1}{4\pi}\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}(2l-1)R^{2(l-1)}\right)\hat{\pv{R}}}_{\pv{G}_\text{dynamic,grad}(R,L)} + \underbrace{\frac{1}{4\pi}\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}\pv{\nabla}R^{2l-1}}_{\pv{G}_\text{static,grad}(R,L)}
+\end{align}
+%\begin{align}
+%\pv{\nabla}G = \left[\frac{k^2}{8\pi}+\frac{1}{4\pi R^2}-\frac{k^4R^2}{32\pi}-\left(jk+\frac{1}{R}\right)G\right]\hat{\pv{R}} + \frac{1}{4\pi}\pv{\nabla}\frac{1}{R} - \frac{k^2}{8\pi}\pv{\nabla}R + \frac{k^4}{96\pi}\pv{\nabla}R^3
+%\end{align}
+and thus~\eqref{fmHfn} is evaluated for a pair of closely separated triangles as
+\begin{multline}
+\frac{\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\Bigg[\int_{T_m}(\pv{r}-\pv{p}_m^\pm)\cdot\int_{T_n}\pv{G}_\text{dynamic,grad}(R,L)\times(\pv{r}'-\pv{q}_n^\pm)\dee S'\dee S\\
++\frac{1}{4\pi}\int_{T_m}(\pv{r}-\pv{p}_m^\pm)\cdot\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}\int_{T_n}\pv{\nabla}R^{2l-1}\times(\pv{r}'-\pv{q}_n^\pm)\dee S'\dee S\Bigg]
+\end{multline}
+where the first term on the right-hand side is integrated numerically, while the source integral in the second term is evaluated analytically. That is, we introduce the analytical results
+\begin{align}
+\pv{K}_3^n(\pv{r}) &:= \int_T \pv{\nabla}R^n\dee S'\\
+\pv{K}_4^n(\pv{r},\pv{q}) &:= \int_T \pv{\nabla}R^n\times(\pv{r}'-\pv{q})\dee S'
+\end{align}
+then the reaction between a pair of closely spaced triangles is simply calculated as
+\begin{multline}
+\frac{\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\int_{T_m}(\pv{r}-\pv{p}_m^\pm)\cdot\Bigg[\int_{T_n}\pv{G}_\text{dynamic,grad}(R,L)\times(\pv{r}'-\pv{q}_n^\pm)\dee S'\\
++\frac{1}{4\pi}\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}\pv{K}_4^{2l-1}(\pv{r},\pv{q}_n^\pm)\Bigg]\dee S\label{EqfmHJfn}
+\end{multline}
+%
+%\begin{multline}
+%\frac{\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\int_{T_m}(\pv{r}-\pv{p}_m^\pm)\cdot\Bigg[\int_{T_n}\hat{\pv{R}}\times(\pv{r}'-\pv{q}_n^\pm)%\left[\frac{k^2}{8\pi}+\frac{1}{4\pi R^2}-\frac{k^4R^2}{32\pi}-\left(jk+\frac{1}{R}\right)G\right]\dee S'\\
+%+\frac{1}{4\pi}\left[\pv{K}_4^{-1}(\pv{r},\pv{q}_n^\pm) - \frac{k^2}{2}\pv{K}_4^{1}(\pv{q}_n^\pm)+\frac{k^4}{24}\pv{K}_4^3(\pv{r},\pv{q})\right]\Bigg]\dee S\label{EqfmHJfn}
+%\end{multline}
+Note: $\pv{K}_4^{-1}$ is still singular when the observation points are on the edges and vertices of the source triangle. This may be a problem for the outer integral. We can follow~\cite[Eq.~(20)]{Pasi} to remedy this. In the current version of the code we use quadrature points that are inside the observation triangles. The integration plan sets the quadrature orders. For coincident centroids the code uses at least seven points on each triangle and $L\geq 2$.
+
+\subsection{Case 3: $\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{E}^J(\pv{f}_n)\right\rangle$}
+
+\begin{align}
+\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{E}^J(\pv{f}_n)\right\rangle &=-j\omega\int_{S}\left[\hat{\pv{n}}\times\pv{f}_m\right]\cdot\pv{A}\dee S-\int_{S}\left[\hat{\pv{n}}\times\pv{f}_m\right]\cdot\pv{\nabla}_\text{s}\phi_\text{e}\dee S\nonumber\\
+&=-j\omega\int_{S}\left[\hat{\pv{n}}\times\pv{f}_m\right]\cdot\pv{A}\dee S-\oint\phi_\text{e}\left[\hat{\pv{n}}\times\pv{f}_m\right]\cdot\hat{\pv{m}}\dee\ell+\int_{S}\phi_\text{e}\pv{\nabla}_\text{s}\cdot\left[\hat{\pv{n}}\times\pv{f}_m\right]\dee S\nonumber\\
+&=-j\omega\int_{S}\left[\hat{\pv{n}}\times\pv{f}_m\right]\cdot\pv{A}\dee S-\oint\left[\hat{\pv{n}}\times\pv{f}_m\right]\cdot\hat{\pv{m}}\,\phi_\text{e}\dee\ell
+\end{align}
+where we used that $\pv{\nabla}_\text{s}\cdot\left(\phi_\text{e}\left[\hat{\pv{n}}\times\pv{f}_m\right]\right)=\pv{\nabla}_\text{s}\phi_\text{e}\cdot\left[\hat{\pv{n}}\times\pv{f}_m\right]+\phi_\text{e}\pv{\nabla}_\text{s}\cdot\left[\hat{\pv{n}}\times\pv{f}_m\right]$, the divergence theorem and the fact that $\pv{\nabla}_\text{s}\cdot\left(\hat{\pv{n}}\times\pv{f}_m\right)=\left(\pv{\nabla}_\text{s}\times\hat{\pv{n}}\right)\cdot\pv{f}_m-\hat{\pv{n}}\cdot\left(\pv{\nabla}_\text{s}\times\pv{f}_m\right)=0$. The contour integral needs to be applied to triangles, so it runs twice over the common edge of an RWG. For sufficiently separated RWGs,
+\begin{multline}
+\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{E}^J(\pv{f}_n)\right\rangle =\frac{-jk\eta\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\Bigg[\int_{T_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\int_{T_n}(\pv{r}'-\pv{q}_n^\pm)G\dee S'\dee S\\
++ \frac{2}{k^2}\oint_{\partial T_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}\int_{T_n}G\dee S'\dee\ell\Bigg]
+\end{multline}
+If the singularity subtraction method needs to be used we evaluate $\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{E}^J(\pv{f}_n)\right\rangle $ as
+\begin{multline}
+\frac{-jk\eta\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\Bigg[\int_{T_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\int_{T_n}(\pv{r}'-\pv{q}_n^\pm)G_\text{dynamic}(R,L)\dee S'\dee S\\
++ \frac{2}{k^2}\oint_{\partial T_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}\int_{T_n}G_\text{dynamic}(R,L)\dee S'\dee \ell\\
++\frac{1}{4\pi}\int_{T_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}\int_{T_n}(\pv{r}'-\pv{q}_n^\pm)R^{2l-1}\dee S'\dee S\\
++ \frac{1}{2\pi k^2}\oint_{\partial T_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}\int_{T_n}R^{2l-1}\dee S'\dee\ell\Bigg]
+\end{multline}
+%\begin{multline}
+%\frac{-jk\eta\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\Bigg[\int_{S_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\int_{S_n}(\pv{r}'-\pv{q}_n^\pm)%\left(\frac{e^{-jkR}-1}{4\pi R}+\frac{k^2R}{8\pi}\right)\dee S'\dee S\\
+%+ \frac{2}{k^2}\oint_{T^\pm_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}\int_{S_n}\left(\frac{e^{-jkR}-1}{4\pi R}+\frac{k^2R}{8\pi}\right)%\dee S'\dee\ell\\
+%+\frac{1}{4\pi}\int_{S_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\int_{S_n}(\pv{r}'-\pv{q}_n^\pm)\frac{1}{R}\dee S'\dee S\\
+%+ \frac{1}{2\pi k^2}\oint_{T^\pm_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}\int_{S_n}\frac{1}{R}\dee S'\dee\ell\\
+%- \frac{k^2}{8\pi}\int_{S_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\int_{S_n}(\pv{r}'-\pv{q}_n^\pm)R\dee S'\dee S\\
+%- \frac{1}{4\pi}\oint_{T^\pm_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}\int_{S_n}R\dee S'\dee\ell\Bigg]
+%\end{multline}
+Using the analytical evaluation for the added parts:
+\begin{multline}
+\frac{-jk\eta\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\Bigg[\int_{T_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\int_{T_n}(\pv{r}'-\pv{q}_n^\pm)G_\text{dynamic}(R,L)\dee S'\dee S\\
++ \frac{2}{k^2}\oint_{\partial T_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}\int_{T_n}G_\text{dynamic}(R,L)\dee S'\dee \ell\\
++\frac{1}{4\pi}\int_{T_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}\pv{K}_2^{2l-1}(\pv{r},\pv{q}_n^\pm)\dee S\\
++ \frac{1}{2\pi k^2}\oint_{\partial T_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}K_1^{2l-1}(\pv{r})\dee\ell\Bigg]
+\end{multline}
+%\begin{multline}
+%\frac{-jk\eta\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\Bigg[\int_{S_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\int_{S_n}(\pv{r}'-\pv{q}_n^\pm)\left(\frac{e^{-jkR}-1}{4\pi R}+\frac{k^2R}{8\pi}\right)\dee S'\dee S\\
+%+ \frac{2}{k^2}\oint_{T^\pm_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}\int_{S_n}\left(\frac{e^{-jkR}-1}{4\pi R}+\frac{k^2R}{8\pi}\right)\dee S'\dee\ell\\
+%+\frac{1}{4\pi}\int_{S_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\pv{K}^{-1}_2(\pv{r},\pv{q}_n^\pm)\dee S\\
+%+ \frac{1}{2\pi k^2}\oint_{T^\pm_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}K^{-1}_1(\pv{r})\dee\ell\\
+%- \frac{k^2}{8\pi}\int_{S_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\pv{K}^{1}_2(\pv{r},\pv{q}_n^\pm)\dee S\\
+%- \frac{1}{4\pi}\oint_{T^\pm_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}K^{1}_1(\pv{r})\dee\ell\Bigg]
+%\end{multline}
+
+%Collecting terms,
+%\begin{multline}
+%\frac{-jk\eta\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\Bigg[\int_{S_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\int_{S_n}(\pv{r}'-\pv{q}_n^\pm)%\left(\frac{e^{-jkR}-1}{4\pi R}+\frac{k^2R}{8\pi}\right)\dee S'\dee S\\
+%+ \frac{2}{k^2}\oint_{T^\pm_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}\int_{S_n}\left(\frac{e^{-jkR}-1}{4\pi R}+\frac{k^2R}{8\pi}\right)%\dee S'\dee\ell\\
+%+\frac{1}{4\pi}\int_{S_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\left[\pv{K}^{-1}_2(\pv{r},\pv{q}_n^\pm)-\frac{k^2}{2}\pv{K}^{1}_2(\pv{r},\pv{q}_n^\pm)\right]\dee S\\
+%- \frac{1}{4\pi}\oint_{T^\pm_m}\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\cdot\hat{\pv{m}}\left[K^{1}_1(\pv{r})-\frac{2}{k^2}K^{-1}_1(\pv{r})\right]\dee\ell
+%\Bigg]
+%\end{multline}
+
+\subsection{Case 4: $\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{H}^J(\pv{f}_n)\right\rangle$}
+
+\begin{align}
+\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{H}^J(\pv{f}_n)\right\rangle &= -\int_{S}\left[\hat{\pv{n}}\times\pv{f}_m\right]\cdot\int_{S'}\pv{f}_n\times\pv{\nabla} G\dee S'\dee S\nonumber\\
+&= \int_{S}\left[\hat{\pv{n}}\times\pv{f}_m\right]\cdot\int_{S'}\left(jk+\frac{1}{R}\right)\left[\pv{f}_n\times\hat{\pv{R}}\right]G\dee S'\dee S
+\end{align}
+If $R$ is small, we simply modify~\eqref{EqfmHJfn} as
+\begin{multline}
+\frac{\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\int_{T_m}\left[\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\right]\cdot\Bigg[\int_{T_n}\pv{G}_\text{dynamic,grad}(R,L)\times(\pv{r}'-\pv{q}_n^\pm)\dee S'\\
++\frac{1}{4\pi}\sum_{l=0}^{L-1}\frac{(jk)^{2l}}{(2l)!}\pv{K}_4^{2l-1}(\pv{r},\pv{q}_n^\pm)\Bigg]\dee S
+\end{multline}
+%\begin{multline}
+%\frac{\ell_m\ell_n}{4(\pm A_m^\pm)(\pm A_n^\pm)}\int_{T_m}\left[\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\right]\cdot\Bigg[\int_{T_n}\hat{\pv{R}}%\times(\pv{r}'-\pv{q}_n^\pm)\left[\frac{k^2}{8\pi}+\frac{1}{4\pi R^2}-\left(jk+\frac{1}{R}\right)G\right]\dee S'\\
+%+\frac{1}{4\pi}\left[\pv{K}_4^{-1}(\pv{r},\pv{q}_n^\pm) - \frac{k^2}{2}\pv{K}_4^{1}(\pv{q}_n^\pm)\right]\Bigg]\dee S\label{EqnxfmHJfn}
+%\end{multline}
+
+
+\subsection{Case 5: $\left\langle\pv{f}_m,\pv{f}_n\right\rangle$}
+
+For an overlapping triangle, the quadratic polynomial $\pv{f}_m\cdot\pv{f}_n$ is integrated exactly using the three-point quadrature rule for triangles. That is,
+\begin{multline}
+\frac{\ell_n\ell_m}{4(\pm A_n^\pm)(\pm A_m^\pm)}\int_{T_m} (\pv{r}-\pv{p}_m^\pm)\cdot(\pv{r}-\pv{q}_n^\pm)\dee S\\
+=\frac{A_m\ell_n\ell_m}{12(\pm A_n^\pm)(\pm A_m^\pm)}\left[ (\pv{r}_a-\pv{p}_m^\pm)\cdot(\pv{r}_a-\pv{q}_n^\pm)+(\pv{r}_b-\pv{p}_m^\pm)\cdot(\pv{r}_b-\pv{q}_n^\pm)+(\pv{r}_c-\pv{p}_m^\pm)\cdot(\pv{r}_c-\pv{q}_n^\pm) \right]
+\end{multline}
+where $\pv{r}_a=(4\pv{r}_1+\pv{r}_2+\pv{r}_3)/6$, $\pv{r}_b=(\pv{r}_1+4\pv{r}_2+\pv{r}_3)/6$, and $\pv{r}_c=(\pv{r}_1+\pv{r}_2+4\pv{r}_3)/6$.
+
+\subsection{Case 6: $\left\langle\hat{\pv{n}}\times\pv{f}_m,\pv{f}_n\right\rangle$}
+
+Very similar to Case 5, i.e., for a shared triangle,
+\begin{multline}
+\frac{\ell_n\ell_m}{4(\pm A_n^\pm)(\pm A_m^\pm)}\int_{T_m} \left[\hat{\pv{n}}\times(\pv{r}-\pv{p}_m^\pm)\right]\cdot(\pv{r}-\pv{q}_n^\pm)\dee S=\\
+\frac{A_m\ell_n\ell_m}{12(\pm A_n^\pm)(\pm A_m^\pm)}\Bigg(\left[\hat{\pv{n}}\times(\pv{r}_a-\pv{p}_m^\pm)\right]\cdot(\pv{r}_a-\pv{q}_n^\pm)+\left[\hat{\pv{n}}\times(\pv{r}_b-\pv{p}_m^\pm)\right]\cdot(\pv{r}_b-\pv{q}_n^\pm)\\
++\left[\hat{\pv{n}}\times(\pv{r}_c-\pv{p}_m^\pm)\right]\cdot(\pv{r}_c-\pv{q}_n^\pm) \Bigg)
+\end{multline}
+where $\pv{r}_a=(4\pv{r}_1+\pv{r}_2+\pv{r}_3)/6$, $\pv{r}_b=(\pv{r}_1+4\pv{r}_2+\pv{r}_3)/6$, and $\pv{r}_c=(\pv{r}_1+\pv{r}_2+4\pv{r}_3)/6$.
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{MyBibFile}
+
+\end{document}

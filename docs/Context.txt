@@ -1,0 +1,743 @@
+# CAESAR OpenMoM · 0.1.0
+
+Portable reading copy. Extract the source archive to execute code. All paths refer to its root.
+
+---
+
+## AGENTS.md
+
+# Working with CAESAR OpenMoM
+
+For a fresh challenge, work only from the user's brief, theory, API and
+reference examples. Leave the worked challenge scripts, sample data,
+reports and site assets unopened until your design and validation are
+recorded. For reproduction, run the supplied script in a new output folder.
+Deliver source, raw samples and a PDF with the geometry, setup, results,
+checks, discrepancies and limitations. Record the AI product and model
+if disclosed, MATLAB release, compiler, OS and commands. Mark unknowns.
+
+Read START_HERE.md and docs/API.md before assembling a system. Identify the
+nearest reference script in src/matlab/projects and read it in full. Use
+docs/main.tex for derivations. Treat disagreements between theory, example
+and source as findings to investigate. Record the exact convention used.
+
+1. State geometry, materials, frequency, excitation, observable and reference
+   plane. Identify an independent comparison before writing the solver.
+2. Keep the reference scripts intact. Develop a named function in a separate
+   folder. Resolve paths from its location and specify all dependencies.
+3. Keep MATLAB mesh numbering one-based until the gateway boundary. Check
+   dimensions, orientation, indices and finite values before entering C.
+   Use only known valid inputs with these low-level gateways.
+4. Use peak phasors and exp(+j omega t). Preserve each formulation's signs,
+   trace and normalization. Keep reaction products bilinear. Power uses
+   conjugation. Explain any changes in terms of the governing equation.
+5. Run the smallest relevant regression first. Report MATLAB and compiler,
+   mesh size, quadrature, measured error, threshold and run command. Vary
+   mesh and quadrature separately. Explain skipped tests and mismatches.
+6. Never change a baseline to fit an observation. Keep raw solver data,
+   derived plots and independent checks distinguishable. Mark saved-data
+   replay explicitly. Examples 4 and 5 are experimental.
+7. For release work read docs/RELEASE.md. Regenerate the portable context
+   with tools/package.py. Keep local machine paths and binaries out of it.
+
+No ACA gateway, CBFM integration or microwave network package is included
+in this edition. Do not copy API assumptions from similarly named projects.
+
+
+---
+
+## START_HERE.md
+
+# First solve
+
+## With a coding agent
+
+1. Install a local coding agent such as [Codex](https://developers.openai.com/codex/quickstart/) and sign in.
+2. Extract the Examples ZIP. Open the CAESAR-OpenMoM folder containing AGENTS.md.
+3. Send this first message, then choose a task from prompts/README.md.
+
+    Read the extracted archive starting with AGENTS.md, START_HERE.md and docs/API.md.
+    Check my MATLAB and compiler setup. Build the seven MEX functions.
+    Run the unchanged dipole example and compare impedance and gain
+    with the reference. Show the commands and report any missing dependencies.
+
+For a Python-only project skip the MATLAB build and use the Python brief.
+The worked Python source ZIP in the full lab has separate installation steps.
+
+## Run the MATLAB reference yourself
+
+Use a fresh MATLAB session at the root of an extracted source package.
+The tested environment is 64-bit Windows with MATLAB R2026b and MinGW-w64
+(C11, complex arithmetic and POSIX threads). Set MW_MINGW64_LOC to the
+compiler root containing bin/gcc.exe before starting MATLAB. The scripts use
+the separate-complex MEX API. Use a compatible compiler for your release.
+
+~~~matlab
+restoredefaultpath
+run('src/c/mex/CompileAll.m')
+cd src/matlab/projects
+Example1_dipole_antenna
+~~~
+
+Look for roughly 89.33 + j41.15 ohm, 2.184 dBi peak in the xy cut and
+15.69 microwatts at the conjugate load. The two broadside directions
+are equivalent. A different feed or mesh changes these values.
+
+With the gateways built, return to the root and run caesar_verify.
+Use caesar_verify('full') for the larger box and dielectric sphere tests.
+Reserve several GB of memory and allow minutes for the dense sphere solve.
+
+Run verify_receiver for the 50 ohm extension. It should deliver about
+13.285 microwatts versus 15.694 at conjugate match. Run verify_patch_replay
+to check the stored three-solver comparison without recompiling. For a new
+board-edge calculation, see docs/Example5/README.md. The examples-only
+archive omits the interactive lab and the release maintenance tools.
+
+## First prompt
+
+> Read AGENTS.md and docs/API.md. Run the unchanged 1 GHz dipole and
+> report the input impedance, peak gain and matched received power.
+> Derive an independent effective-aperture check from the gain and
+> incident flux. Show units and report the discrepancy. If MATLAB is
+> unavailable, give me runnable code and label the results unmeasured.
+
+If using a chat upload, attach the generated Context.md and the source
+ZIP. Ask which files the assistant can actually read. Extract locally
+if the environment cannot access archives. Only the source package
+contains the complete build and reference inputs.
+
+## Troubleshooting
+
+- Missing gateway: run CompileAll from the root, then inspect
+  which fm_EJ_fn -all from the example session. Remove stale paths.
+- Compiler failure: verify the C compiler supports pthreads and complex.h.
+  On Windows check getenv('MW_MINGW64_LOC') and the bin directory.
+- Unexpected results: restore default paths in a new session, rebuild
+  and run the unchanged example. Check the feed index and units first.
+- No MATLAB: read docs/main.pdf, view docs/index.html locally and inspect
+  the saved comparisons. The browser does not run the solver.
+
+
+---
+
+## docs/API.md
+
+# MATLAB and MEX interface
+
+Use SI units, peak phasors and exp(+j omega t). The outgoing scalar
+Green function is exp(-j k R)/(4 pi R). Reactions are bilinear. In MATLAB
+use .' for a plain transpose. Use conjugation in time-average power.
+
+## Mesh boundary
+
+Read the array preparation in Example1_dipole_antenna.m. The MATLAB mesher
+stores one entity per row with one-based indices. Convert exactly once for C.
+
+| Input | Storage at the gateway |
+|---|---|
+| Nodes | 3 by Nv real double, metres |
+| Tris | 3 by Nt uint32 node IDs |
+| Tri_rc, Normals | 3 by Nt real double centroids and consistently oriented unit normals |
+| Areas | Nt positive doubles in square metres |
+| RWGs | 6 by Nb uint32 |
+| RWG_l | Nb positive double shared-edge lengths in metres |
+| S, O | uint32 source and observation ID vectors |
+| k, eta | complex double scalars in rad/m and ohms |
+| plan | real double with four columns |
+
+All IDs at this boundary start at zero. Each RWG column contains the plus
+free vertex, first edge vertex, minus free vertex, second edge vertex, plus
+triangle and minus triangle. The output has numel(O) rows and numel(S)
+columns. Check indices against the relevant vertex, triangle or RWG count.
+Reject degenerate triangles and verify common edges. Use nonempty selections
+and full arrays. The low-level C code reads raw memory.
+
+~~~matlab
+geo = {Nodes,Tris,Tri_rc,Normals,Areas,RWGs,RWG_l,S,O};
+local = {Nodes,Normals,Areas,RWGs,RWG_l,S,O};
+E = fm_EJ_fn(geo{:},complex(k),complex(eta),plan);
+H = fm_HJ_fn(geo{:},complex(k),plan);
+nE = n_fm_EJ_fn(geo{:},complex(k),complex(eta),plan);
+nH = n_fm_HJ_fn(geo{:},complex(k),plan);
+M = fm_fn(local{:});
+C = n_fm_fn(local{:});
+D = fm_n_fn(local{:});
+~~~
+
+Plan rows contain a centroid distance threshold in metres, observation
+quadrature count, source count and subtraction depth. Use the nearest
+example's tested counts, increasing thresholds and a last threshold of Inf.
+Refine integration independently of the mesh. Keep k nonzero.
+
+## From equation to source
+
+Search the LaTeX labels in docs/main.tex. Each gateway is in the matching
+src/c/<gateway>.c file. Shared numerical routines live in common.c.
+
+| Theory or identity | Code and evidence |
+|---|---|
+| Max1, Gfree, nablaG | Fields and kernel gradient. Compare complex fields with the Mie series in Example 2. |
+| Reaction1 | Test E or H with an RWG using fm_EJ_fn or fm_HJ_fn. Example 2 combines both media. |
+| fmHfn, EqfmHJfn | Magnetic reaction. Check the principal value and trace separately in Example 3. |
+| Normal-crossed test | n_fm_EJ_fn and n_fm_HJ_fn use n cross f on the observation side. |
+| Local overlap | fm_fn tests f against f. n_fm_fn crosses the test and fm_n_fn crosses the source. Their sum should vanish on the same facets. |
+
+For the dipole use Z = -E, b(port) = edge length times peak voltage,
+and feed current = edge length times the port coefficient. A coefficient
+alone has units A/m. For the closed PEC box use the outward normals and
+the Example 3 MFIE matrix nH + M/2 with its matching excitation. Re-derive
+the jump if changing side, testing or normal. Follow the actual dielectric
+block equations for Example 2. Avoid transferring the PEC sign recipe.
+
+## Scope of evidence
+
+The dipole checks the feed, radiation and reception chain. The sphere
+checks two complex field components along one axis. The box checks
+interior cancellation at sample points. None establishes a uniform
+operator error bound. The two patch models have different reference
+planes. See docs/Example5/Derivation.md for the flush port.
+
+
+---
+
+## validation/README.md
+
+# What the checks establish
+
+The [full MATLAB record](record.json) includes raw plot samples and SHA-256
+digests of the source inputs. Windows x64, MATLAB R2026b Update 1 and
+MinGW-w64 GCC 6.2.0 were used. Treat this as a tested local configuration,
+without assuming vendor support or portability.
+
+From the extracted root run the following in a fresh MATLAB session.
+
+~~~matlab
+restoredefaultpath
+run('src/c/mex/CompileAll.m')
+verify_reactions
+caesar_verify
+caesar_verify('full')
+verify_receiver
+verify_patch_replay
+~~~
+
+The independent reaction test uses two separated RWG supports, a complex
+wavenumber and impedance, and a direct scalar Green function and gradient.
+Tensor Gauss rules at orders 10 and 16 on mapped triangles check reference
+refinement. The maximum relative difference across E, H, n-cross E and
+n-cross H was 7.13e-13 or less in the Windows run. The acceptance limit
+is 1e-8 for this smooth interaction. On a second mesh, edge midpoint
+quadrature integrates the local quadratic products. The largest absolute
+Frobenius difference across three overlap matrices was 1.62e-16, with a
+limit of 1e-12. This test does not exercise singular or touching field pairs.
+
+The quick run checks impedance within 0.05 ohm in the complex plane of
+89.3257 + j41.1485 ohm, gain within 0.005 dB of 2.1835 dBi and power
+within 0.02 microwatts of 15.693658 microwatts. A solve residual below
+1e-9 and relative power consistency below 0.001 are required. The latter
+uses peak incident flux times effective aperture, lambda squared times
+linear gain divided by 4 pi. It shares the simulated pattern. It is a
+normalization check. Gram symmetry, cancellation of the two crossed
+overlaps and finite crossed electric entries provide additional checks.
+
+The full run adds a 1,848-RWG PEC box and a 7,260-unknown PMCHWT sphere.
+The interior RMS fractions must be below 0.5%, 1.2% and 0.6% for EFIE,
+MFIE and CFIE. Each axial complex L2 error against Mie must be below
+1.5%. The sphere excludes interface points. These local regression limits
+were selected around the supplied baseline. They are not accuracy guarantees
+for other models. The field plot displays magnitudes, whereas the error
+uses complex samples.
+
+## Optional patch experiments
+
+From src/matlab/projects run Example5_BoardEdgePatch for a saved replay.
+For a new calculation run the following in that folder after compilation.
+
+~~~matlab
+addpath('BoardEdge')
+R = SolveFlushPatch(4.815,3);
+disp(R.Zin)
+~~~
+
+Run Example4_MicrostripPatch separately for the 5 GHz internal feed.
+The default 7,943-unknown calculation returned 84.0428 + j123.0665 ohm,
+7.711 dBi broadside gain and radiated to accepted power of 96.81%.
+Its supplied HFSS comparison gives 58.655 + j84.536 ohm and 7.924 dBi.
+It uses a different reference plane. Neither patch is an acceptance test.
+See [the flush-port comparison](../docs/Example5/README.md).
+
+### Optional clean sweep
+
+Make a disposable extraction, rebuild the seven gateways and start a
+fresh MATLAB session. In Example5_BoardEdgePatch.m change only RunMode
+from 'reference' to 'sweep'. Run from src/matlab/projects after
+restoredefaultpath. The helper resolves the C and MATLAB folders from
+its own location. Retain the five original frequencies and port level 3.
+
+The clean Windows run took 768.7 seconds for 5,638 unknowns per frequency.
+Comparing recomputed and stored complex impedance across all five samples
+gave the following absolute differences in ohms.
+
+| Readout | RMS | Maximum |
+|---|---:|---:|
+| Reaction | 1.054e-12 | 1.594e-12 |
+| Current jump | 1.761e-12 | 3.385e-12 |
+
+The largest relative linear residual was 2.058e-13. Both gain cuts and
+the sampled complex current at 4.815 GHz reproduced the saved arrays
+exactly on this machine. HFSS and openEMS were compared through their
+stored reference outputs. The RMS differences between the CAESAR
+reaction and those solvers are 18.061 and 5.872 ohm respectively.
+The numerical repeatability leaves the physical port discrepancy open.
+
+
+---
+
+## docs/VISUALS.md
+
+# Rebuild the interactive lab
+
+The offline site uses plain HTML, CSS and JavaScript. No server, analytics,
+remote library or solver is contacted. Open docs/index.html after extraction.
+Rotate a model with a pointer or the arrow keys. Use the quantity selector
+to change formulations. Pause motion before inspecting a phase snapshot.
+
+With the MEX gateways compiled, run these from the root of a fresh MATLAB session.
+
+~~~matlab
+caesar_verify
+verify_reactions
+caesar_verify('full')
+export_gallery
+export_scattering
+verify_patch_replay
+verify_receiver
+~~~
+
+Use python tools/package.py --refresh after reviewing the numerical checks.
+Run python tools/check_preview.py after packaging. These commands refresh
+the reference files and distribution. Inspect the changes before committing.
+
+## Interpretation
+
+- For the sphere, the colors depict current-vector magnitude at triangle
+  centroids in dB relative to 1 A/m. Mie currents use projected facet
+  centroids. Instantaneous magnitude is the norm of the real part of the
+  complex current multiplied by exp(j phase). The playback speed is arbitrary.
+- Dipole gain comes from electric-field probes at 100 wavelengths on a
+  five-degree polar and azimuth grid. Radius scales with linear gain.
+  The xy cut is checked against Example 1. A solid-angle quadrature gives
+  mean linear gain about 0.999. The inset strip has an independent size.
+  The thin-wire comparison uses the [half-wave pattern](https://courses.grainger.illinois.edu/ece477/fa2026/notes/Lect7-after.pdf#page=40)
+  cos²(pi u / 2) / (1 - u²), where u is the direction cosine along the
+  strip. Normalize by its mean using 10,000 midpoint samples on [0,1]
+  and symmetry. The endfire limit is zero. Gain in dB is floored at -40
+  for the rectangular cut only.
+- For the box, the CFIE centroid current is integrated with outgoing-wave
+  far-field phase exp(+j k rhat dot rprime). Remove its longitudinal
+  component. The scattering cross section is 4 pi times squared far-field
+  magnitude for the 1 V/m illumination. Radius scales with its square root.
+  Color uses dB relative to one square metre. A 33-direction check compares
+  magnitudes against the gateway field at 200 wavelengths. This check shares
+  currents with the plotted solution. It does not validate the currents
+  against an independent solver.
+- The monochromatic pattern surfaces are angular plots. Their radii do not
+  encode physical distances. Inset meshes are drawn over them for clarity.
+  The color scale on a pattern belongs to the field. Inset current colors
+  use the top 30 dB relative to the respective current maximum.
+- The patch gains are two stored principal-plane cuts. A three-dimensional
+  pattern cannot be determined from those cuts alone. The plots preserve
+  signed angle and the original five frequencies without frequency alignment.
+
+
+---
+
+## prompts/README.md
+
+# Ten new projects to try
+
+Extract the Examples ZIP in a fresh workspace. Copy one brief and the
+delivery request below. Change a parameter to investigate a new design.
+
+> Read AGENTS.md and docs/API.md. Work in a new project folder.
+> Produce a PDF showing the geometry, excitation, mesh, numerical results,
+> independent checks and limitations. Include the AI product, exact model
+> when available, solver versions, hardware and commands. Attach the PDF,
+> source and numerical samples. Mark all unexecuted tests explicitly.
+
+## Five feeds, one broadside beam
+
+> At 1 GHz build a five-element array of x-directed half-wave PEC strip dipoles of width λ/100, spaced λ/2 along y at height λ/4 over infinite PEC. With 1 W total accepted power determine maximum +z gain by optimizing the complex feed voltages including coupling. Compare uniform voltages and uniform feed currents. Independently validate the answer.
+
+## A seven-element Yagi-Uda
+
+> Design a seven-element Yagi–Uda at 1 GHz. Optimize lengths and spacings for forward gain while maintaining useful 50 ohm matching and front-to-back ratio. Validate your design and show currents and pattern.
+
+## Radar echoes from a finite plate
+
+> Calculate monostatic radar cross section of a finite rectangular PEC plate through 180 degrees at 1 GHz. Compare with physical optics, show surface currents, check convergence and explain discrepancies near grazing.
+
+## A sphere as a dielectric lens
+
+> Put a driven dipole behind a dielectric sphere and investigate directivity vs separation. Compare to the bare dipole and validate by independent power or mesh checks.
+
+## Two dipoles, two modes
+
+> Place two parallel half-wave strips in free space. Sweep their separation, extract the coupled impedance and scattering matrices, and compare the even and odd excitations. Verify reciprocity, passivity and radiated power.
+
+## Rebuilding a field from a surface
+
+> Surround the radiating strip dipole with an imaginary closed surface, compute equivalent electric and magnetic currents, and reconstruct fields outside and inside. Validate exterior agreement and interior suppression under quadrature refinement.
+
+## An off-axis scan through a sphere
+
+> Illuminate a dielectric sphere with a plane wave. Sample complex fields on an off-axis line through it. Compare the internal and external fields with Mie theory and measure convergence.
+
+## Focus a field in the near zone
+
+> Synthesize a 5 by 5 dipole array for a strong off-axis near-field focus with 1 W accepted. Map the electric field in a plane. Compare optimized feeds with broadside and geometric phase steering.
+
+## Build a Python MoM solver
+
+> Deliver a standalone open-source Python EFIE solver with GPU acceleration and a CPU reference. Package reusable functions, tests and a dipole example. Validate input impedance and gain against Example 1.
+
+## Printed dipoles on a substrate
+
+> Model a printed dipole array on a finite dielectric. Compare with openEMS and HFSS where available. Record software versions, feed definitions, mesh sensitivity and any missing solver results.
+
+# Reference exercises
+
+Use one prompt at a time with the source archive. Record which files were
+read, tool versions, fixes, runtime and deviations. These are exercises.
+A passing reference script does not guarantee success for generated code.
+
+## 1 • Build a receiver from a transmitter
+
+> Read AGENTS.md and Example1_dipole_antenna.m. Keep the original unchanged.
+> Build a separate function that predicts power at a real 50 ohm load
+> from the same open-circuit voltage. Return microwatts, matched power
+> and mismatch efficiency. Cross-check their ratio against
+> 4 Re(Zant) Re(Zload) / abs(Zant+Zload)^2. Compare the matched result
+> against the effective aperture. Explain the peak-phasor factor of two.
+
+## 2 • Compare complex fields
+
+> Read Example2_scattering_from_dielectric_sphere.m. Preserve the 1 GHz
+> frequency, radius of one free-space wavelength and relative permittivity
+> of two. Make a separate sweep for Divisions 6 and 11. Report unknowns,
+> peak estimated matrix storage, elapsed time and relative complex L2
+> errors in Ex and Hy against Mie. List interface exclusions. Plot real and
+> imaginary differences on a common axis. Do not infer a rate from two meshes.
+
+## 3 • Test the box trace
+
+> Reproduce Example3_EFIE_MFIE_CFIE_PEC_test.m. Explain the plus half Gram
+> term with outward normals. Vary alpha from 0 to 1 in steps of 0.25
+> while reusing the two assembled systems. Scale both magnetic sides
+> by eta. Verify the endpoints against the original solutions and
+> tabulate interior field RMS. Report residuals separately.
+
+## 4 • Internal patch
+
+> Read Example4_MicrostripPatch.m. Identify the excitation sheet and
+> freeze the reference plane. Compare N=4 and N=6 at 5 GHz. Tabulate
+> complex differences from the corresponding HFSS port only. Explain
+> which measurement would isolate feed discretization effects.
+
+## 5 • Board edge
+
+> Read docs/Example5/Derivation.md and Example5_BoardEdgePatch.m.
+> Start with saved data. Compare reaction and current-jump readouts at
+> all five frequencies using RMS complex difference in ohms. Label every
+> saved curve. If resources permit, independently run SolveFlushPatch
+> at 4.815 GHz and report the change from the stored reaction value.
+> Keep port accuracy an open question.
+
+
+---
+
+## src/matlab/projects/Example1_dipole_antenna.m
+
+~~~matlab
+%% Example 1 - Half-wave strip dipole in free space
+% Run from this folder after compiling the MEX functions with CompileAll.
+% All dimensions are in metres. Voltages and currents are peak phasors.
+
+src = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+addpath(genpath(fullfile(src, 'matlab', 'functions')), fullfile(src, 'c', 'mex'));
+
+%% Frequency and free-space constants
+Const      = LoadConstants;
+Const.Freq = 1e9;
+Lambda     = Const.c0 / Const.Freq;
+k          = 2 * pi / Lambda;
+
+%% Strip geometry
+% Columns are x, y, z and polygon number. The small centre square
+% supports one diagonal RWG for the delta-gap excitation.
+L             = Lambda / 2;   % Length dipole strip
+W             = Lambda / 100; % Width dipole strip
+Geom          = struct();
+Mesh          = struct();
+Geom.Polygons = [-L / 2 -W / 2 0 1
+                 -L / 2 +W / 2 0 1
+                 -W / 2 +W / 2 0 1
+                 -W / 2 -W / 2 0 1
+                 -W / 2 -W / 2 0 2  % port polygon
+                 -W / 2 +W / 2 0 2
+                 +W / 2 +W / 2 0 2
+                 +W / 2 -W / 2 0 2
+                 +W / 2 +W / 2 0 3
+                 +W / 2 -W / 2 0 3
+                 +L / 2 -W / 2 0 3
+                 +L / 2 +W / 2 0 3];
+
+Geom.ResolutionBoundaryNodes = L / 10; % Boundary nodes, spacing [m]
+Mesh.CellSize = 100; % Larger than the strip to omit interior nodes
+
+%% Mesh the strip and locate the feed
+Geom.Ports.VoltageGap.Pos = [0 0 0]; % List of port positions
+
+[Mesh, Geom, BN]    = MeshGeometry(Mesh, Geom, Const);
+[RWG, JunctionRWGs] = BuildListOfRWG(Geom.Nodes, Mesh.tri);
+Mesh.RWG            = [RWG; JunctionRWGs];
+Mesh                = GetRWGCommonEdgeLengths(Geom, Mesh);
+Mesh                = GetCommonEdgeCenters(Geom, Mesh);
+[Mesh, Geom]        = DefinePortPolarityUniquely(Mesh, Geom);
+
+%% Show the triangulated structure
+figure;
+ShowMeshedGeometry(Const, Geom, Mesh);
+
+%% Integration rules and MEX input arrays
+% Each row gives the distance limit, test and source quadrature
+% orders, and the number of singular terms to subtract.
+Const.IntegPlanEFIE = [0.01 * Lambda, 7, 7, 3
+                       0.30 * Lambda, 7, 7, 2
+                       0.40 * Lambda, 3, 3, 1
+                                 Inf, 3, 7, 0];
+Const.IntegPlanMFIE = Const.IntegPlanEFIE;
+
+% The C routines expect one entity per column and zero-based indices.
+Nodes           = Geom.Nodes.';
+Tris            = uint32(Mesh.tri - 1).';
+Tri_rc          = Mesh.rc.';
+Areas           = Mesh.A.';
+RWGs            = uint32(Mesh.RWG - 1).';
+RWG_l           = Mesh.l.';
+k               = complex(k);
+eta             = complex(Const.Eta0);
+IntegrationPlan = Const.IntegPlanEFIE;
+Normals         = Mesh.Normal.';
+
+%% Build MoM matrix
+SourceRWGs       = 1:size(Mesh.RWG, 1);
+ObservationRWGs  = SourceRWGs;
+SourceRWGsC      = uint32(SourceRWGs - 1).';
+ObservationRWGsC = uint32(ObservationRWGs - 1).';
+Z                = -fm_EJ_fn (Nodes, Tris, Tri_rc, Normals, Areas, RWGs, RWG_l, ...
+                              SourceRWGsC, ObservationRWGsC, k, eta, IntegrationPlan);
+
+%% Excite the feed with a 1 V delta gap
+Vin             = 1;
+V               = zeros(size(Z, 1), 1);
+RWGPortIndex    = Mesh.Ports.VoltageGap.RWGPortIndex;
+V(RWGPortIndex) = Mesh.l(RWGPortIndex) * Vin;
+
+%% Solve for current
+I = Z \ V;
+
+%% Show electric current
+RWGIndices = 1:length(I);
+% GetCurCentroids returns only triangles carrying nonzero current.
+[Jactive, TriIndices] = GetCurCentroids(Geom, Mesh, I, RWGIndices);
+J                     = zeros(size(Mesh.rc));
+J(TriIndices, :)      = Jactive;
+PlotAverageSurfaceCurrent(Geom, Mesh, J, 'EFIE surface current |J| [dB re 1 A/m]');
+
+%% 1. Input impedance
+TotCurrent = Mesh.l(RWGPortIndex) * I(RWGPortIndex); % Feed current [A]
+Zant       = Vin / TotCurrent;
+fprintf('Input impedance = %.4f %+.4fj ohm\n', real(Zant), imag(Zant));
+
+%% 2. Gain in the xy plane
+Phi          = (0:1:360) / 180 * pi;
+r            = 100 * Lambda;
+X            = r * cos(Phi);
+Y            = r * sin(Phi);
+rObserv      = [X(:) Y(:) zeros(numel(X), 1)];
+FieldTypeOut = 'E';
+SourceTypeIn = 'J';
+Field           = NearField_MoMEngine(Const, Geom, Mesh, RWGIndices, I, SourceTypeIn, ...
+                                  rObserv, FieldTypeOut, 1, k);
+E    = Field.E;
+G    = E * r * exp(1j * k * r); % Far field function
+U    = sum(abs(G).^2, 2) / (2 * real(eta));
+Pin  = 1 / 2 * real(Zant) * abs(TotCurrent)^2;
+Uiso = Pin / (4 * pi);
+Gain = 10 * log10(U / Uiso);
+figure;
+plot(Phi * 180 / pi, Gain);
+grid on;
+xlabel('\phi [deg]');
+ylabel('Gain [dBi]');
+[MaxGain, Index] = max(Gain);
+fprintf('Peak gain in the xy plane = %.4f dBi at %.0f deg\n', MaxGain, Phi(Index) * 180 / pi);
+
+%% 3. Received power by reciprocity
+% A plane wave arrives from the direction of peak gain in the xy plane.
+% Use the transmit pattern without complex conjugation for reciprocity.
+Eo    = [1 0 0]; % Incident electric field [V/m], x-polarized
+Var   = -2 * 1j * Lambda / (eta * TotCurrent) * (G(Index, :) * Eo.'); % Open-circuit voltage
+Zload = conj(Zant); % Conjugate match at the operating frequency
+Iload = Var / (Zant + Zload);
+Pload = 0.5 * real(Zload) * abs(Iload)^2;
+fprintf('Power delivered to the load = %.6f uW\n', Pload * 1e6);
+
+~~~
+
+---
+
+## PROVENANCE.md
+
+# Source and attribution review
+
+OpenAI Codex (gpt-6.3-astra) assisted with the ten challenge studies.
+The briefs were edited for reuse. They summarize iterative development
+with multiple agents, solver runs and review. A shared Python renderer
+turned recorded numerical outputs into the reports and previews. These
+studies do not measure one-shot success or typical development times.
+
+This release packages the five-example CAESAR MoM source set
+and its seven MATLAB gateways. The theory document credits Rob Maaskant.
+The bundled scripts and C source are preserved in their supplied layout.
+The examples contain no requirement to install HFSS or openEMS for replay.
+
+Rob Maaskant is the author and copyright holder. The MIT software license
+and CC BY 4.0 documentation license cover project-owned works.
+MATLAB and compilers are separate dependencies.
+
+The printed array includes newly computed openEMS and HFSS data and scripts
+for repeating the comparison. The pattern cuts are from CAESAR. The standalone Python
+solver carries its own MIT notice.
+
+Examples 4 and 5 include simulation comparisons. See projects/HFSS,
+projects/BoardEdge and docs/Example5 for the comparison data and methods.
+No rights to external software or third-party data are implied.
+
+AI assistance was used for development, packaging, documentation and
+verification. The validation record describes executed numerical checks.
+The maintainers should review generated changes, scientific statements,
+attribution and limitations before release. A prompt alone is not evidence
+that a simulation ran.
+
+
+---
+
+## LICENSE
+
+MIT License
+
+Copyright (c) 2026 Rob Maaskant
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+---
+
+## LICENSE-DOCUMENTATION
+
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Rob Maaskant
+
+The original mathematical exposition, educational text, prompts, figures
+and validation report of CAESAR OpenMoM are licensed under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+Full terms: https://creativecommons.org/licenses/by/4.0/legalcode.en
+
+When sharing or adapting these works, credit the author, identify the
+source, link to the license, retain applicable notices and indicate changes.
+Suggested attribution: Rob Maaskant, CAESAR OpenMoM, [version and source
+URL], CC BY 4.0, [description of any changes].
+
+Project software, including code snippets, is covered by LICENSE (MIT).
+External references and third-party material retain their own terms.
+
+
+---
+
+## Source index
+
+- src/c/common.c
+- src/c/common.h
+- src/c/fm_EJ_fn.c
+- src/c/fm_HJ_fn.c
+- src/c/fm_fn.c
+- src/c/fm_n_fn.c
+- src/c/mex/CompileAll.m
+- src/c/n_fm_EJ_fn.c
+- src/c/n_fm_HJ_fn.c
+- src/c/n_fm_fn.c
+- src/matlab/functions/CombineDisjointMeshes.m
+- src/matlab/functions/GenerateNearFieldMesh.m
+- src/matlab/functions/GetCurCentroids.m
+- src/matlab/functions/LoadConstants.m
+- src/matlab/functions/NearField_MoMEngine.m
+- src/matlab/functions/PlotAverageSurfaceCurrent.m
+- src/matlab/functions/mesher/AddNodesToMesh.m
+- src/matlab/functions/mesher/AnalyzeUnitCellArrayStructureAndSymmetry.m
+- src/matlab/functions/mesher/AreaNormalTriangle.m
+- src/matlab/functions/mesher/BuildListOfRWG.m
+- src/matlab/functions/mesher/ComputeRotationMatrices.m
+- src/matlab/functions/mesher/DefinePortPolarityUniquely.m
+- src/matlab/functions/mesher/GenerateAllPolygonBoundaryNodes.m
+- src/matlab/functions/mesher/GenerateAllPolygonConnectionNodes.m
+- src/matlab/functions/mesher/GenerateAllPolygonInternalNodes.m
+- src/matlab/functions/mesher/GenerateBoundaryNodes.m
+- src/matlab/functions/mesher/GenerateEdgeConstraintList.m
+- src/matlab/functions/mesher/GenerateInternalNodes.m
+- src/matlab/functions/mesher/GetCommonEdgeCenters.m
+- src/matlab/functions/mesher/GetRWGCommonEdgeLengths.m
+- src/matlab/functions/mesher/IterativeMeshEqualization.m
+- src/matlab/functions/mesher/Mesh2DPolygon.m
+- src/matlab/functions/mesher/Mesh3DPolygons.m
+- src/matlab/functions/mesher/MeshArray.m
+- src/matlab/functions/mesher/MeshGeometry.m
+- src/matlab/functions/mesher/NormalOfPolygon.m
+- src/matlab/functions/mesher/RemoveCoincidingNodesPerPolygon.m
+- src/matlab/functions/mesher/RemoveNodesFromMesh.m
+- src/matlab/functions/mesher/ShowMeshedGeometry.m
+- src/matlab/functions/mesher/SwapNormalsTris.m
+- src/matlab/functions/mesher/TestIfPointsOnLine.m
+- src/matlab/functions/mesher/TriRWGRenumberingForTouchingMeshes.m
+- src/matlab/functions/mesher/VectorProduct.m
+- src/matlab/functions/mesher/tsearch3D.m
+- src/matlab/projects/BoardEdge/ComparePatchFields.m
+- src/matlab/projects/BoardEdge/Reference.mat
+- src/matlab/projects/BoardEdge/SampleCurrent.m
+- src/matlab/projects/BoardEdge/SolveFlushPatch.m
+- src/matlab/projects/BoardEdge/Solvers.csv
+- src/matlab/projects/Example1_dipole_antenna.m
+- src/matlab/projects/Example2_scattering_from_dielectric_sphere.m
+- src/matlab/projects/Example3_EFIE_MFIE_CFIE_PEC_test.m
+- src/matlab/projects/Example4_MicrostripPatch.m
+- src/matlab/projects/Example5_BoardEdgePatch.m
+- src/matlab/projects/HFSS/HFSS_gain.csv
+- src/matlab/projects/HFSS/HFSS_port.csv

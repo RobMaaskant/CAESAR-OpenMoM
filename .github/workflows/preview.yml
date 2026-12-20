@@ -1,0 +1,30 @@
+name: Check distribution
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install reportlab
+      - run: python tools/package.py
+      - run: python tools/check_preview.py
+      - run: node --check docs/viewer.js
+      - run: node --check docs/explore.js
+      - run: python -m pip install ./projects/pythonmom
+      - run: python -m unittest discover -s projects/pythonmom -v
+      - run: python projects/pythonmom/example.py --out dist/python-check.json
+      - run: git diff --exit-code
+  citation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install cffconvert
+      - run: cffconvert --validate

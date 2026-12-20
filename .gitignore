@@ -1,0 +1,11 @@
+*.mex*
+*.asv
+*.log
+__pycache__/
+*.pyc
+projects/pythonmom/build/
+projects/pythonmom/*.egg-info/
+/build/
+/dist/
+/scratch/
+.DS_Store
