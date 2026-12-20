@@ -64,6 +64,7 @@ docs/challenges/yagi.pdf
 docs/challenges/yagi.png
 docs/challenges/yagi_challenge.m
 docs/collection.png
+docs/carousel.pdf
 docs/explore.js
 docs/gallery.js
 docs/index.html
