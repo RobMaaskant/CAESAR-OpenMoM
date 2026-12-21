@@ -186,6 +186,7 @@ const openStudy=(()=>{
  $('dismiss').onclick=()=>panel.close();$('motion').onclick=()=>rotate(!turn);$('reset-view').onclick=reset;
  panel.onclose=()=>{rotate(false);URL.revokeObjectURL(blob)};
  return (p,index=0)=>{
+  countAction('study',p.id);
   active=p.id;d=window.samples[active];
   $('explore-title').textContent=p.title;
   mode.replaceChildren(...views[active].map(v=>new Option(v,v)));

@@ -1,6 +1,38 @@
 'use strict';
 const $=id=>document.getElementById(id), rad=Math.PI/180;
 const briefs=window.projects;
+// Aggregate only on the canonical public site. No visitor IDs or user input.
+function countAction(kind,item){
+ if(window.embedded||location.origin!=='https://robmaaskant.github.io'||
+    !location.pathname.startsWith('/CAESAR-OpenMoM/')||navigator.globalPrivacyControl||
+    navigator.doNotTrack==='1'||navigator.webdriver)return;
+ try{
+  fetch('https://caesar-openmom-impact.pages.dev/e',{method:'POST',
+   mode:'no-cors',credentials:'omit',referrerPolicy:'strict-origin',
+   keepalive:true,body:kind+':'+item}).catch(()=>{});
+ }catch{}
+}
+if(!window.embedded){
+ const visit=()=>{if(document.visibilityState==='visible'){
+   document.removeEventListener('visibilitychange',visit);
+   countAction('visit','home');
+ }};
+ document.addEventListener('visibilitychange',visit);visit();
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a');
+  if(!a||!e.isTrusted)return;
+  const link=a.getAttribute('href')||'';
+  if(link==='Examples.zip'||link.endsWith('-Examples.zip'))countAction('zip','examples');
+  if(link==='main.pdf')countAction('pdf','theory');
+  if(link==='challenges/pythonmom.zip')countAction('zip','pythonmom');
+  const study=briefs.find(p=>link==='challenges/'+p.id+'.pdf');
+  if(study)countAction('pdf',study.id);
+  if(a.id==='reference-source'){
+   const key=Object.keys(window.referenceScripts||{}).find(k=>window.referenceScripts[k][0]===a.download);
+   if(key)countAction('ref',key);
+  }
+ },true);
+}
 // Standard GitHub project Pages URLs identify the release owner and repo.
 // The standalone file already includes the exact starter for its version.
 if(!window.embedded){
@@ -8,8 +40,8 @@ if(!window.embedded){
  const repo=location.pathname.split('/')[1];
  if(owner&&/^[a-z0-9_-][a-z0-9._-]*$/i.test(repo)&&repo!=='index.html'){
   const release=document.createElement('a');
-  release.href='Examples.zip';
-  release.download='CAESAR-OpenMoM-Examples.zip';
+  release.href=location.origin==='https://robmaaskant.github.io'&&repo==='CAESAR-OpenMoM'
+   ?'https://github.com/RobMaaskant/CAESAR-OpenMoM/releases/download/v0.1.0/CAESAR-OpenMoM-0.1.0-Examples.zip':'Examples.zip';
   release.textContent='Download Examples ZIP ↓';
   release.className='button';
   document.querySelector('#try .actions').prepend(release);
@@ -17,7 +49,7 @@ if(!window.embedded){
 }
 $('copy-start').onclick=async e=>{
  const p=$('first-message');
- try{await navigator.clipboard.writeText(p.textContent);$('copy-start').textContent='Copied ✓'}
+ try{await navigator.clipboard.writeText(p.textContent);countAction('copy','starter');$('copy-start').textContent='Copied ✓'}
  catch{const range=document.createRange();range.selectNodeContents(p);window.getSelection().removeAllRanges();window.getSelection().addRange(range);$('copy-start').textContent='Selected · copy text'}
 };
 function projectCard(p,i,hero=false){
@@ -40,7 +72,7 @@ function projectCard(p,i,hero=false){
  const btn=card.querySelector('.links button');
  btn.onclick=async()=>{
   const task='Read AGENTS.md and docs/API.md. Work in a new project folder. '+p.prompt+' Produce a PDF showing the geometry, excitation, mesh, numerical results, independent checks and limitations. Include the AI product, exact model when available, software versions, hardware and commands. Attach the PDF, source code and numerical samples. Mark all unexecuted tests explicitly.';
-  try{await navigator.clipboard.writeText(task);btn.textContent='Copied ✓';setTimeout(()=>btn.textContent='Copy prompt',2500)}
+  try{await navigator.clipboard.writeText(task);countAction('copy',p.id);btn.textContent='Copied ✓';setTimeout(()=>btn.textContent='Copy prompt',2500)}
   catch{let t=card.querySelector('textarea')||document.createElement('textarea');t.value=task;card.append(t);t.select()}
  };
  return card
@@ -57,7 +89,7 @@ $('seed').onchange=()=>{$('variation').value='';$('variation').placeholder='Desc
 custom.querySelector('button').onclick=async e=>{
  const p=briefs.find(v=>v.id===$('seed').value);
  const draft='Read AGENTS.md and docs/API.md. In a separate folder adapt this brief. '+p.prompt+' '+$('variation').value.trim()+' State assumptions and keep original files unchanged. Deliver runnable code, samples and an illustrated PDF with geometry, setup, validation, limitations, commands, solver versions and AI model if known. Flag any tests you could not execute.';
- try{await navigator.clipboard.writeText(draft);e.target.textContent='Copied ✓';setTimeout(()=>e.target.textContent='Copy custom prompt',2500)}
+ try{await navigator.clipboard.writeText(draft);countAction('copy','custom');e.target.textContent='Copied ✓';setTimeout(()=>e.target.textContent='Copy custom prompt',2500)}
  catch{const box=$('draft')||document.createElement('textarea');box.id='draft';box.value=draft;custom.append(box);box.select()}
 };
 const initialVariation=$('variation').value;
